@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PetSmart — administração</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <!-- <link rel="stylesheet" href="/css/admincadastros.css"> -->
+    <link rel="stylesheet" href="/css/admincadastros.css">
+    <link rel="stylesheet" href="/css/admin.css" />
+
+
+    <script type="module" src="/js/admin.js"></script>
+<style>
+  .custom-entity-form {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    width: 100% !important;
+    margin-top: 12px !important;
+  }
+  .custom-entity-form label {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    width: 100% !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+  }
+  .custom-entity-form input:not([type="checkbox"]),
+  .custom-entity-form select,
+  .custom-entity-form textarea {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background-color: #f4f1ea !important;
+    border: 1px solid #dfd9ce !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    font-size: 0.95rem !important;
+  }
+  .image-preview-box {
+    width: 100% !important;
+    height: 140px !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    background-color: #f4f1ea !important;
+    border: 1px solid #dfd9ce !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .image-preview-box img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  .form-row-2 {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+  .checkbox-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 20px !important;
+    margin: 4px 0 !important;
+  }
+  .custom-entity-form .checkbox-label {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    width: auto !important;
+    gap: 8px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+  }
+  .custom-entity-form .button-dark {
+    align-self: flex-start !important;
+    width: auto !important;
+    height: auto !important;
+    border-radius: 999px !important;
+    padding: 12px 28px !important;
+  }
+</style>
+  </head>
+  <body class="admin-body">
+    <header class="admin-header">
+      <a class="brand" href="/">PetSmart <span>· painel</span></a
+      ><button id="logout" hidden>Sair</button>
+    </header>
+    <main class="admin-main">
+      <section id="login-view" class="login-card">
+        <p class="eyebrow">ÁREA DA EQUIPE</p>
+        <h1>Acesso administrativo</h1>
+        <p>Entre com a conta autorizada no Supabase.</p>
+        <form id="login-form">
+          <label
+            >E-mail<input
+              type="email"
+              name="email"
+              autocomplete="username"
+              required /></label
+          ><label
+            >Senha<input
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              required
+          /></label>
+          <div id="login-message" role="alert"></div>
+          <button class="button button-dark">Entrar</button>
+        </form>
+      </section>
+      <section id="dashboard-view" hidden>
+        <div class="admin-title">
+          <div>
+            <p class="eyebrow">VISÃO GERAL</p>
+            <h1>Bom dia, equipe PetSmart.</h1>
+          </div>
+        </div>
+        <div id="stats" class="stat-grid"></div>
+        <section class="admin-card">
+          <div class="admin-title">
+            <div>
+              <p class="eyebrow">AGENDA</p>
+              <h2>Próximos atendimentos</h2>
+            </div>
+            <button class="button button-dark" id="refresh">Atualizar</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data e hora</th>
+                  <th>Tutor</th>
+                  <th>Pet</th>
+                  <th>Serviços</th>
+                  <th>Status</th>
+                  <th>Notas internas</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="appointments"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="admin-card">
+          <div class="admin-title">
+            <div>
+              <p class="eyebrow">CONTEÚDO DA LOJA</p>
+              <h2>Cadastros</h2>
+            </div>
+            <label
+              >Tipo<select id="resource-select">
+                <option value="products">Produtos</option>
+                <option value="services">Serviços</option>
+                <option value="categories">Categorias</option>
+                <option value="chatbot_faq">FAQ</option>
+                <option value="campaigns">Campanhas</option>
+                <option value="coupons">Cupons</option>
+                <option value="business_hours">Horários</option>
+                <option value="blocked_periods">Bloqueios</option>
+                <option value="store_settings">Dados da loja</option>
+              </select></label
+            >
+          </div>
+          <div class="resource-layout">
+            <div id="resource-list"></div>
+
+
+
+
+
+            <!-- <form id="resource-form">
+              <h3>Novo cadastro</h3>
+              <p>
+                Preencha os campos em JSON. Datas e horários devem seguir o
+                formato aceito pelo banco.
+              </p>
+              <label for="resource-json">Dados do cadastro</label
+              ><textarea id="resource-json" rows="13" spellcheck="false">
+{}</textarea
+              >
+              <div id="resource-message" role="status"></div>
+              <button class="button button-dark">Criar registro</button>
+            </form> -->
+
+
+
+<!-- //Gemini - Forms de cadastro de produtos da área administrativa do PetSmart. O formulário de cadastro de serviços é exibido quando o tipo selecionado é "services". O formulário de cadastro de produtos é exibido quando o tipo selecionado é "products". O formulário de cadastro em JSON é exibido para outros tipos, como categorias, FAQ, horários, etc.             -->
+            <!-- Dentro da seção CONTEÚDO DA LOJA -> Cadastros -->
+
+            <!-- <div class="resource-editor">
+  <h3>Novo cadastro</h3>
+
+  // 1. FORMULÁRIO VISUAL: PRODUTOS (Exibido quando Tipo === 'products')
+  
+    <div class="image-preview-box">
+      <img id="prod-img-preview" src="/images/placeholder-produto.png" alt="Prévia do produto">
+    </div>
+
+    <label>
+      URL ou caminho da imagem
+      <input type="text" name="image_url" id="prod-image-url" placeholder="/images/racao-natural.jpg">
+    </label>
+
+    <label>
+      Nome do produto *
+      <input type="text" name="name" placeholder="Ração natural para cães" required>
+    </label>
+
+    <label>
+      Categoria
+      <select name="category_id" id="prod-category-select">
+        <option value="">Sem categoria / Carregando...</option>
+      </select>
+    </label>
+
+    <div class="form-row-2">
+      <label>
+        Preço (R$)
+        <input type="number" name="price" step="0.01" min="0" placeholder="129.90">
+      </label>
+
+      <label>
+        Estoque
+        <input type="number" name="stock_quantity" step="1" min="0" placeholder="32">
+      </label>
+    </div>
+
+    <label>
+      Descrição
+      <textarea name="description" rows="2" placeholder="Nutrição completa e ingredientes naturais. Embalagem de 2,5 kg."></textarea>
+    </label>
+
+    <div class="checkbox-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" checked>
+        Disponível no catálogo
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_featured">
+        Produto em destaque
+      </label>
+    </div>
+
+    <button type="submit" class="button button-dark">Salvar produto</button>
+  </form>
+
+  // 2. FORMULÁRIO VISUAL: SERVIÇOS (Exibido quando Tipo === 'services')
+  
+    <label>
+      Nome do serviço *
+      <input type="text" name="name" placeholder="Banho & carinho" required>
+    </label>
+
+    <div class="form-row-2">
+      <label>
+        Preço a partir de (R$) *
+        <input type="number" name="price" step="0.01" min="0" placeholder="65.00" required>
+      </label>
+
+      <label>
+        Duração em minutos *
+        <input type="number" name="duration_minutes" step="1" min="1" placeholder="60" required>
+      </label>
+    </div>
+
+    <label>
+      Descrição do cuidado
+      <textarea name="description" rows="2" placeholder="Higiene, secagem e muito afeto para pets de pequeno porte."></textarea>
+    </label>
+
+    <label>
+      URL ou caminho da imagem (opcional)
+      <input type="text" name="image_url" placeholder="/images/banho.jpg">
+    </label>
+
+    <label>
+      Categoria (opcional)
+      <select name="category_id" id="serv-category-select">
+        <option value="">Sem categoria</option>
+      </select>
+    </label>
+
+    <div class="checkbox-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" checked>
+        Serviço ativo
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_featured">
+        Serviço em destaque
+      </label>
+    </div>
+
+    <button type="submit" class="button button-dark">Salvar serviço</button>
+  </form>
+
+  // 3. FORMULÁRIO JSON ORIGINAL (Exibido para Categorias, FAQ, Horários, etc.)
+  <form id="resource-form" hidden>
+    <p>Preencha os campos em JSON. Datas e horários devem seguir o formato aceito pelo banco.</p>
+    <label>
+      Dados do cadastro
+      <textarea id="resource-json" rows="10">{}</textarea>
+    </label>
+    <button type="submit" class="button button-dark">Criar registro</button>
+  </form>
+
+  <div id="resource-message" role="status"></div>
+</div> -->
+
+
+<!-- // faltou... -->
+<!-- 
+<div class="resource-editor">
+  <h3>Novo cadastro</h3> -->
+
+  <!-- 1. FORMULÁRIO VISUAL: PRODUTOS (Exibido quando Tipo === 'products') -->
+<!--   
+    <div class="image-preview-box">
+      <img id="prod-img-preview" src="/images/placeholder-produto.png" alt="Prévia do produto">
+    </div>
+
+    <label>
+      URL ou caminho da imagem
+      <input type="text" name="image_url" id="prod-image-url" placeholder="/images/racao-natural.jpg">
+    </label>
+
+    <label>
+      Nome do produto *
+      <input type="text" name="name" placeholder="Ração natural para cães" required>
+    </label>
+
+    <label>
+      Categoria
+      <select name="category_id" id="prod-category-select">
+        <option value="">Sem categoria / Carregando...</option>
+      </select>
+    </label>
+
+    <div class="form-row-2">
+      <label>
+        Preço (R$)
+        <input type="number" name="price" step="0.01" min="0" placeholder="129.90">
+      </label>
+
+      <label>
+        Estoque
+        <input type="number" name="stock_quantity" step="1" min="0" placeholder="32">
+      </label>
+    </div>
+
+    <label>
+      Descrição
+      <textarea name="description" rows="2" placeholder="Nutrição completa e ingredientes naturais. Embalagem de 2,5 kg."></textarea>
+    </label>
+
+    <div class="checkbox-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" checked>
+        Disponível no catálogo
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_featured">
+        Produto em destaque
+      </label>
+    </div>
+
+    <button type="submit" class="button button-dark">Salvar produto</button>
+  </form> -->
+
+  <!-- 2. FORMULÁRIO VISUAL: SERVIÇOS (Exibido quando Tipo === 'services') -->
+<!--   
+    <label>
+      Nome do serviço *
+      <input type="text" name="name" placeholder="Banho & carinho" required>
+    </label>
+
+    <div class="form-row-2">
+      <label>
+        Preço a partir de (R$) *
+        <input type="number" name="price" step="0.01" min="0" placeholder="65.00" required>
+      </label>
+
+      <label>
+        Duração em minutos *
+        <input type="number" name="duration_minutes" step="1" min="1" placeholder="60" required>
+      </label>
+    </div>
+
+    <label>
+      Descrição do cuidado
+      <textarea name="description" rows="2" placeholder="Higiene, secagem e muito afeto para pets de pequeno porte."></textarea>
+    </label>
+
+    <label>
+      URL ou caminho da imagem (opcional)
+      <input type="text" name="image_url" placeholder="/images/banho.jpg">
+    </label>
+
+    <label>
+      Categoria (opcional)
+      <select name="category_id" id="serv-category-select">
+        <option value="">Sem categoria</option>
+      </select>
+    </label>
+
+    <div class="checkbox-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" checked>
+        Serviço ativo
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_featured">
+        Serviço em destaque
+      </label>
+    </div>
+
+    <button type="submit" class="button button-dark">Salvar serviço</button>
+  </form> -->
+
+  <!-- 3. FORMULÁRIO JSON ORIGINAL (Exibido para Categorias, FAQ, Horários, etc.) -->
+  <!-- <form id="resource-form" hidden>
+    <p>Preencha os campos em JSON. Datas e horários devem seguir o formato aceito pelo banco.</p>
+    <label>
+      Dados do cadastro
+      <textarea id="resource-json" rows="10">{}</textarea>
+    </label>
+    <button type="submit" class="button button-dark">Criar registro</button>
+  </form>
+
+  <div id="resource-message" role="status"></div>
+</div> -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="resource-editor">
+  <h3>Novo cadastro</h3>
+
+  <form id="product-form" style="display: none;">
+  
+    <div class="image-preview-box">
+      <img id="prod-img-preview" src="/images/placeholder-produto.png" alt="Prévia do produto">
+    </div>
+
+    <label>
+      URL ou caminho da imagem
+      <input type="text" name="image_url" id="prod-image-url" placeholder="/images/racao-natural.jpg">
+    </label>
+
+    <label>
+      Nome do produto *
+      <input type="text" name="name" placeholder="Ração natural para cães" required>
+    </label>
+
+    <label>
+      Categoria
+      <select name="category_id" id="prod-category-select">
+        <option value="">Sem categoria</option>
+      </select>
+    </label>
+
+    <div class="form-row-2">
+      <label>
+        Preço (R$)
+        <input type="number" name="price" step="0.01" min="0" placeholder="129.90">
+      </label>
+
+      <label>
+        Estoque
+        <input type="number" name="stock_quantity" step="1" min="0" placeholder="32">
+      </label>
+    </div>
+
+    <label>
+      Descrição
+      <textarea name="description" rows="2" placeholder="Nutrição completa e ingredientes naturais."></textarea>
+    </label>
+
+    <div class="checkbox-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" checked>
+        Disponível no catálogo
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_featured">
+        Produto em destaque
+      </label>
+    </div>
+
+    <button type="submit" class="button button-dark">Salvar produto</button>
+  </form>
+
+  <form id="service-form" style="display: none;">
+
+    <label>
+      Nome do serviço *
+      <input type="text" name="name" placeholder="Banho & carinho" required>
+    </label>
+
+    <div class="form-row-2">
+      <label>
+        Preço a partir de (R$) *
+        <input type="number" name="price" step="0.01" min="0" placeholder="65.00" required>
+      </label>
+
+      <label>
+        Duração em minutos *
+        <input type="number" name="duration_minutes" step="1" min="1" placeholder="60" required>
+      </label>
+    </div>
+
+    <label>
+      Descrição do cuidado
+      <textarea name="description" rows="2" placeholder="Higiene, secagem e muito afeto."></textarea>
+    </label>
+
+    <label>
+      URL ou caminho da imagem (opcional)
+      <input type="text" name="image_url" placeholder="/images/banho.jpg">
+    </label>
+
+    <label>
+      Categoria (opcional)
+      <select name="category_id" id="serv-category-select">
+        <option value="">Sem categoria</option>
+      </select>
+    </label>
+
+    <div class="checkbox-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" checked>
+        Serviço ativo
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_featured">
+        Serviço em destaque
+      </label>
+    </div>
+
+    <button type="submit" class="button button-dark">Salvar serviço</button>
+  </form>
+
+  <!-- 3. FORMULÁRIO JSON ORIGINAL -->
+  <form id="resource-form" style="display: none;">
+    <p>Preencha os campos em JSON. Datas e horários devem seguir o formato aceito pelo banco.</p>
+    <label>
+      Dados do cadastro
+      <textarea id="resource-json" rows="10">{}</textarea>
+    </label>
+    <button type="submit" class="button button-dark">Criar registro</button>
+  </form>
+
+  <div id="resource-message" role="status"></div>
+</div>
+
+
+
+
+
+
+
+
+
+          </div>
+        </section>
+      </section>
+    </main>
+    <script src="/public/css/admincadastros.css"></script>
+  </body>
+</html>

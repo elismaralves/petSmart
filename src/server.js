@@ -1,0 +1,27 @@
+import 'dotenv/config';
+import express from 'express';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { configured } from './config/supabase.js';
+import { publicRouter } from './routes/public.js';
+import { adminRouter } from './routes/admin.js';
+
+const app = express();
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
+app.disable('x-powered-by');
+app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], imgSrc: ["'self'", 'https:', 'data:'], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'], fontSrc: ["'self'", 'https://fonts.gstatic.com'], scriptSrc: ["'self'"], connectSrc: ["'self'", process.env.SUPABASE_URL || "'self'"] } } }));
+app.use(express.json({ limit: '24kb' }));
+app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false }));
+app.use('/api/public/appointments', rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false }));
+app.use('/api/public', publicRouter);
+app.use('/api/admin', adminRouter);
+app.get('/api/health', (_req, res) => res.json({ ok: true, supabaseConfigured: configured }));
+app.use(express.static(root));
+app.get('/admin', (_req, res) => res.sendFile(path.join(root, 'admin.html')));
+app.get('/produto/:slug', (_req, res) => res.sendFile(path.join(root, 'product.html')));
+app.get('*', (_req, res) => res.sendFile(path.join(root, 'index.html')));
+app.use((err, _req, res, _next) => { console.error(err); res.status(500).json({ error: 'Erro interno do servidor.' }); });
+const port = Number(process.env.PORT || 3000);
+app.listen(port, () => console.log(`PetSmart disponível em http://localhost:${port}`));
